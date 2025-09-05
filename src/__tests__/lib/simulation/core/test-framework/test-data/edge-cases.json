@@ -1,0 +1,401 @@
+{
+  "metadata": {
+    "description": "Edge cases and boundary conditions for 8051 simulation testing",
+    "version": "1.0.0",
+    "date": "2025-09-04",
+    "categories": ["stack", "memory", "arithmetic", "flags", "timing", "interrupts"]
+  },
+  "edgeCases": {
+    "stackOperations": {
+      "description": "Stack boundary conditions and error cases",
+      "cases": [
+        {
+          "name": "stack_overflow",
+          "description": "Push beyond stack limit",
+          "initialState": {
+            "SP": 127,
+            "A": 85
+          },
+          "operation": "PUSH A",
+          "expectedBehavior": "overflow_warning",
+          "expectedState": {
+            "SP": 128,
+            "memory": {
+              "128": 85
+            }
+          }
+        },
+        {
+          "name": "stack_underflow",
+          "description": "Pop from empty stack",
+          "initialState": {
+            "SP": 7
+          },
+          "operation": "POP A",
+          "expectedBehavior": "underflow_warning",
+          "expectedState": {
+            "SP": 6,
+            "A": 0
+          }
+        },
+        {
+          "name": "stack_wrap_around",
+          "description": "Stack pointer wraps around 256",
+          "initialState": {
+            "SP": 255,
+            "A": 170
+          },
+          "operation": "PUSH A",
+          "expectedState": {
+            "SP": 0,
+            "memory": {
+              "0": 170
+            }
+          }
+        }
+      ]
+    },
+    "memoryAccess": {
+      "description": "Memory boundary and access edge cases",
+      "cases": [
+        {
+          "name": "sfr_boundary_read",
+          "description": "Read from SFR boundary addresses",
+          "testAddresses": [127, 128, 255],
+          "operations": [
+            {
+              "address": 127,
+              "operation": "MOV A, 127",
+              "expectedValue": 0
+            },
+            {
+              "address": 128,
+              "operation": "MOV A, 128",
+              "expectedValue": "varies"
+            }
+          ]
+        },
+        {
+          "name": "bit_addressable_boundary",
+          "description": "Bit operations on boundary addresses",
+          "bitAddresses": [
+            {"address": "20H.0", "byteAddr": 32, "bitPos": 0},
+            {"address": "2FH.7", "byteAddr": 47, "bitPos": 7},
+            {"address": "80H.0", "byteAddr": 128, "bitPos": 0},
+            {"address": "FFH.7", "byteAddr": 255, "bitPos": 7}
+          ],
+          "operations": [
+            "SETB",
+            "CLR",
+            "CPL",
+            "MOV C,"
+          ]
+        }
+      ]
+    },
+    "arithmeticOverflow": {
+      "description": "Arithmetic operations with overflow conditions",
+      "cases": [
+        {
+          "name": "add_maximum_values",
+          "description": "Add two maximum 8-bit values",
+          "initialState": {
+            "A": 255,
+            "operand": 255
+          },
+          "operation": "ADD A, #255",
+          "expectedState": {
+            "A": 254,
+            "CY": true,
+            "AC": true,
+            "OV": false
+          }
+        },
+        {
+          "name": "signed_overflow_positive",
+          "description": "Signed arithmetic overflow (positive)",
+          "initialState": {
+            "A": 127
+          },
+          "operation": "ADD A, #1",
+          "expectedState": {
+            "A": 128,
+            "CY": false,
+            "AC": true,
+            "OV": true
+          }
+        },
+        {
+          "name": "signed_overflow_negative",
+          "description": "Signed arithmetic overflow (negative)",
+          "initialState": {
+            "A": 128
+          },
+          "operation": "ADD A, #255",
+          "expectedState": {
+            "A": 127,
+            "CY": true,
+            "AC": true,
+            "OV": true
+          }
+        },
+        {
+          "name": "mul_maximum_result",
+          "description": "Multiplication with maximum possible result",
+          "initialState": {
+            "A": 255,
+            "B": 255
+          },
+          "operation": "MUL AB",
+          "expectedState": {
+            "A": 1,
+            "B": 254,
+            "CY": false,
+            "OV": true
+          },
+          "notes": "255 * 255 = 65025 = 0xFE01"
+        },
+        {
+          "name": "div_by_zero",
+          "description": "Division by zero handling",
+          "initialState": {
+            "A": 100,
+            "B": 0
+          },
+          "operation": "DIV AB",
+          "expectedState": {
+            "A": 255,
+            "B": 100,
+            "CY": false,
+            "OV": true
+          }
+        }
+      ]
+    },
+    "flagManipulation": {
+      "description": "Flag register edge cases and combinations",
+      "cases": [
+        {
+          "name": "all_flags_set",
+          "description": "Operations with all PSW flags set",
+          "initialState": {
+            "PSW": 255,
+            "A": 0
+          },
+          "operations": [
+            "ADD A, #0",
+            "INC A",
+            "DEC A"
+          ],
+          "expectedBehavior": "flag_preservation_or_modification"
+        },
+        {
+          "name": "parity_calculation_edge",
+          "description": "Parity flag calculation with various bit patterns",
+          "testValues": [
+            {"value": 0, "expectedParity": true},
+            {"value": 1, "expectedParity": false},
+            {"value": 3, "expectedParity": true},
+            {"value": 7, "expectedParity": false},
+            {"value": 15, "expectedParity": true},
+            {"value": 255, "expectedParity": true}
+          ]
+        },
+        {
+          "name": "auxiliary_carry_boundary",
+          "description": "Auxiliary carry flag with nibble overflow",
+          "cases": [
+            {
+              "A": 15,
+              "operand": 1,
+              "operation": "ADD",
+              "expectedAC": true
+            },
+            {
+              "A": 14,
+              "operand": 1,
+              "operation": "ADD", 
+              "expectedAC": false
+            }
+          ]
+        }
+      ]
+    },
+    "timingEdgeCases": {
+      "description": "Instruction timing and cycle count edge cases",
+      "cases": [
+        {
+          "name": "conditional_branch_timing",
+          "description": "Timing of conditional branches (taken vs not taken)",
+          "instructions": [
+            {
+              "opcode": "JZ",
+              "condition": "zero",
+              "cyclesTaken": 2,
+              "cyclesNotTaken": 2
+            },
+            {
+              "opcode": "DJNZ",
+              "condition": "not_zero",
+              "cyclesTaken": 2,
+              "cyclesNotTaken": 2
+            }
+          ]
+        },
+        {
+          "name": "interrupt_response_timing",
+          "description": "Interrupt response time variations",
+          "scenarios": [
+            {
+              "currentInstruction": "NOP",
+              "interruptType": "external",
+              "expectedResponseCycles": 3
+            },
+            {
+              "currentInstruction": "MUL AB",
+              "interruptType": "timer",
+              "expectedResponseCycles": "after_completion"
+            }
+          ]
+        }
+      ]
+    },
+    "programCounterEdgeCases": {
+      "description": "Program counter boundary and wraparound cases",
+      "cases": [
+        {
+          "name": "pc_wraparound",
+          "description": "PC wraps from 0xFFFF to 0x0000",
+          "initialState": {
+            "PC": 65535
+          },
+          "operation": "INC_PC",
+          "expectedState": {
+            "PC": 0
+          }
+        },
+        {
+          "name": "jump_to_boundary",
+          "description": "Jumps to memory boundaries",
+          "jumpTargets": [0, 255, 256, 65535],
+          "operations": [
+            "LJMP 0000H",
+            "LJMP 00FFH", 
+            "LJMP 0100H",
+            "LJMP FFFFH"
+          ]
+        },
+        {
+          "name": "relative_jump_boundaries",
+          "description": "Relative jumps at boundaries",
+          "cases": [
+            {
+              "currentPC": 0,
+              "relativeOffset": -128,
+              "expectedPC": 65410
+            },
+            {
+              "currentPC": 65535,
+              "relativeOffset": 127,
+              "expectedPC": 128
+            }
+          ]
+        }
+      ]
+    },
+    "registerBankEdgeCases": {
+      "description": "Register bank switching edge cases",
+      "cases": [
+        {
+          "name": "bank_switch_during_operation",
+          "description": "Change register bank mid-operation",
+          "initialState": {
+            "PSW": 0,
+            "R0": 85,
+            "bank": 0
+          },
+          "operations": [
+            "MOV A, R0",
+            "SETB PSW.3",
+            "MOV R0, #170",
+            "CLR PSW.3",
+            "MOV B, R0"
+          ],
+          "expectedState": {
+            "A": 85,
+            "B": 85,
+            "bank0_R0": 85,
+            "bank1_R0": 170
+          }
+        }
+      ]
+    },
+    "interruptEdgeCases": {
+      "description": "Interrupt handling edge cases",
+      "cases": [
+        {
+          "name": "nested_interrupts",
+          "description": "Multiple interrupts with different priorities",
+          "scenario": {
+            "activeInterrupt": "timer0",
+            "pendingInterrupt": "external0",
+            "priority": "external0_higher"
+          },
+          "expectedBehavior": "preempt_current_isr"
+        },
+        {
+          "name": "interrupt_during_reti",
+          "description": "Interrupt occurs during RETI execution",
+          "timing": "critical",
+          "expectedBehavior": "defer_until_reti_complete"
+        }
+      ]
+    },
+    "powerOnReset": {
+      "description": "Power-on reset and initialization edge cases",
+      "cases": [
+        {
+          "name": "reset_state_verification",
+          "description": "Verify all registers reset to correct values",
+          "expectedState": {
+            "PC": 0,
+            "SP": 7,
+            "PSW": 0,
+            "A": 0,
+            "B": 0,
+            "DPTR": 0,
+            "P0": 255,
+            "P1": 255,
+            "P2": 255,
+            "P3": 255
+          }
+        }
+      ]
+    }
+  },
+  "stressTests": {
+    "description": "High-load and stress test scenarios",
+    "cases": [
+      {
+        "name": "maximum_nested_calls",
+        "description": "Maximum depth subroutine nesting",
+        "stackDepth": 120,
+        "expectedBehavior": "graceful_degradation"
+      },
+      {
+        "name": "rapid_interrupt_generation",
+        "description": "High frequency interrupt generation",
+        "interruptRate": "every_cycle",
+        "duration": 10000,
+        "expectedBehavior": "stable_operation"
+      },
+      {
+        "name": "memory_thrashing",
+        "description": "Intensive memory access patterns",
+        "accessPattern": "random",
+        "accessCount": 100000,
+        "expectedBehavior": "consistent_timing"
+      }
+    ]
+  }
+}
