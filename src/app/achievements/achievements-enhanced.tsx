@@ -259,6 +259,28 @@ export default function AchievementsEnhanced() {
 
   return (
     <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-7xl">
+      {/* Skip Navigation Links */}
+      <div className="sr-only focus-within:not-sr-only">
+        <a 
+          href="#main-content" 
+          className="absolute top-4 left-4 z-50 px-4 py-2 bg-primary text-primary-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-primary-foreground"
+        >
+          Skip to main content
+        </a>
+        <a 
+          href="#achievement-filters" 
+          className="absolute top-4 left-32 z-50 px-4 py-2 bg-primary text-primary-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-primary-foreground"
+        >
+          Skip to filters
+        </a>
+      </div>
+      
+      {/* Screen reader announcements for dynamic content */}
+      <div aria-live="polite" aria-atomic="false" className="sr-only">
+        {loading && "Loading achievements..."}
+        {error && `Error: ${error}`}
+      </div>
+      
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -314,7 +336,7 @@ export default function AchievementsEnhanced() {
         )}
 
         {/* Filters and Controls */}
-        <motion.div variants={itemVariants}>
+        <motion.div variants={itemVariants} id="achievement-filters">
           <Card className="mb-6">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
@@ -334,7 +356,9 @@ export default function AchievementsEnhanced() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+              <fieldset>
+                <legend className="sr-only">Achievement filters and search</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 {/* Search */}
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -418,12 +442,13 @@ export default function AchievementsEnhanced() {
                   })}
                 </div>
               </div>
+              </fieldset>
             </CardContent>
           </Card>
         </motion.div>
 
         {/* Achievement Results */}
-        <motion.div variants={itemVariants}>
+        <motion.div variants={itemVariants} id="main-content">
           {filteredAchievements.length === 0 ? (
             <Card className="text-center py-12">
               <CardContent>

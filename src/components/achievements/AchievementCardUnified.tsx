@@ -62,6 +62,17 @@ const rarityColors = {
   legendary: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
 } as const;
 
+// Tier accessibility helpers
+const getTierAccessibilityInfo = (tier: string) => {
+  const tierInfo = {
+    bronze: { symbol: '🥉', description: 'Bronze tier (Basic)' },
+    silver: { symbol: '🥈', description: 'Silver tier (Intermediate)' }, 
+    gold: { symbol: '🥇', description: 'Gold tier (Advanced)' },
+    platinum: { symbol: '💎', description: 'Platinum tier (Expert)' }
+  };
+  return tierInfo[tier as keyof typeof tierInfo] || { symbol: '🏆', description: 'Achievement' };
+};
+
 // Size configurations
 const sizeConfig = {
   sm: {
@@ -275,7 +286,11 @@ const AchievementCardUnified: React.FC<AchievementCardUnifiedProps> = ({
             <Progress 
               value={progress} 
               className={cn('transition-all duration-300', sizeStyle.progress)}
-              aria-label={`Achievement progress: ${Math.round(progress)}%`}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+              aria-label={`${achievement.title} progress: ${Math.round(progress)}% complete`}
             />
           </div>
         )}
@@ -285,6 +300,17 @@ const AchievementCardUnified: React.FC<AchievementCardUnifiedProps> = ({
           <div className={cn('mt-2 flex items-center text-gray-500 dark:text-gray-400', size === 'sm' ? 'text-xs' : 'text-sm')}>
             <Trophy className={cn('mr-1', size === 'sm' ? 'w-4 h-4' : 'w-5 h-5')} />
             {achievement.points} points
+          </div>
+        )}
+
+        {/* Tier Badge with Accessibility */}
+        {(variant === 'detailed' || variant === 'standard') && (
+          <div className={cn('mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium', tierStyle.bgColor, tierStyle.borderColor, tierStyle.textColor)}>
+            <span role="img" aria-label={getTierAccessibilityInfo(tier).description}>
+              {getTierAccessibilityInfo(tier).symbol}
+            </span>
+            <span className="capitalize">{tier}</span>
+            <span className="sr-only">{getTierAccessibilityInfo(tier).description}</span>
           </div>
         )}
       </div>
@@ -308,6 +334,7 @@ const AchievementCardUnified: React.FC<AchievementCardUnifiedProps> = ({
           unlocked ? tierStyle.bgColor : 'bg-white dark:bg-gray-800',
           interactive && 'cursor-pointer hover:shadow-lg',
           interactive && unlocked && tierStyle.shadowColor,
+          interactive && 'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-gray-800',
           !unlocked && 'opacity-75',
           sizeStyle.card
         )}

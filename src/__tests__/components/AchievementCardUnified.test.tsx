@@ -296,4 +296,123 @@ describe('AchievementCardUnified', () => {
       expect(screen.getByRole('button')).toBeInTheDocument();
     });
   });
+
+  describe('Accessibility Features (Task 005)', () => {
+    it('has proper ARIA attributes for progress bar', () => {
+      render(
+        <AchievementCardUnified 
+          achievement={mockAchievement} 
+          unlocked={false}
+          progress={75}
+          showProgress={true}
+          variant="standard"
+        />
+      );
+      
+      const progressBar = screen.getByRole('progressbar');
+      expect(progressBar).toHaveAttribute('aria-valuemin', '0');
+      expect(progressBar).toHaveAttribute('aria-valuemax', '100');
+      expect(progressBar).toHaveAttribute('aria-valuenow', '75');
+      expect(progressBar).toHaveAttribute('aria-label', 'Test Achievement progress: 75% complete');
+    });
+
+    it('displays tier accessibility symbols', () => {
+      // Test bronze tier
+      render(
+        <AchievementCardUnified 
+          achievement={{ ...mockAchievement, points: 50 }} // bronze tier
+          unlocked={true}
+          variant="detailed"
+        />
+      );
+      
+      expect(screen.getByLabelText(/Bronze tier \(Basic\)/)).toBeInTheDocument();
+      expect(screen.getByText('🥉')).toBeInTheDocument();
+    });
+
+    it('displays different tier symbols correctly', () => {
+      const { rerender } = render(
+        <AchievementCardUnified 
+          achievement={{ ...mockAchievement, points: 150 }} // silver tier
+          unlocked={true}
+          variant="standard"
+        />
+      );
+      expect(screen.getByText('🥈')).toBeInTheDocument();
+
+      rerender(
+        <AchievementCardUnified 
+          achievement={{ ...mockAchievement, points: 250 }} // gold tier
+          unlocked={true}
+          variant="standard"
+        />
+      );
+      expect(screen.getByText('🥇')).toBeInTheDocument();
+
+      rerender(
+        <AchievementCardUnified 
+          achievement={{ ...mockAchievement, points: 500 }} // platinum tier
+          unlocked={true}
+          variant="standard"
+        />
+      );
+      expect(screen.getByText('💎')).toBeInTheDocument();
+    });
+
+    it('has proper focus indicators when interactive', () => {
+      render(
+        <AchievementCardUnified 
+          achievement={mockAchievement} 
+          unlocked={true}
+          interactive={true}
+        />
+      );
+      
+      const card = screen.getByRole('button');
+      expect(card).toHaveClass('focus:outline-none', 'focus:ring-2', 'focus:ring-primary');
+    });
+
+    it('includes screen reader only descriptions for tiers', () => {
+      render(
+        <AchievementCardUnified 
+          achievement={{ ...mockAchievement, points: 100 }} // bronze tier
+          unlocked={true}
+          variant="detailed"
+        />
+      );
+      
+      expect(screen.getByText('Bronze tier (Basic)')).toHaveClass('sr-only');
+    });
+
+    it('has proper ARIA label structure', () => {
+      render(
+        <AchievementCardUnified 
+          achievement={mockAchievement} 
+          unlocked={true}
+          interactive={true}
+        />
+      );
+      
+      const card = screen.getByRole('button');
+      const ariaLabel = card.getAttribute('aria-label');
+      expect(ariaLabel).toContain('Test Achievement');
+      expect(ariaLabel).toContain('Unlocked');
+      expect(ariaLabel).toContain('This is a test achievement');
+    });
+
+    it('announces progress correctly in aria-label for partially complete achievements', () => {
+      render(
+        <AchievementCardUnified 
+          achievement={mockAchievement} 
+          unlocked={false}
+          progress={45}
+          interactive={true}
+        />
+      );
+      
+      const card = screen.getByRole('button');
+      const ariaLabel = card.getAttribute('aria-label');
+      expect(ariaLabel).toContain('45% progress');
+    });
+  });
 });

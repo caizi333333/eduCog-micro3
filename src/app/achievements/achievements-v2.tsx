@@ -214,9 +214,9 @@ export default function AchievementsV2Page() {
                   </div>
                   
                   <div className="space-y-4">
-                    <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100">
+                    <h2 className="text-4xl font-bold text-gray-900 dark:text-gray-100">
                       成就系统
-                    </h1>
+                    </h2>
                     <div className="w-16 h-1 bg-primary mx-auto rounded-full" />
                     <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                       探索学习旅程中的每一个里程碑，解锁专属成就徽章，见证你的成长轨迹
