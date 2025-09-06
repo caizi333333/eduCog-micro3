@@ -122,18 +122,28 @@ function Header() {
 }
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout, isInitialized } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const { currentAchievement, clearCurrent } = useAchievementNotifications();
   
-  // 客户端挂载状态
-  const [isClientMounted, setIsClientMounted] = useState(false);
+  // 始终获取AuthContext
+  const { user, loading, logout, isInitialized } = useAuth();
   
-  // 标记客户端已挂载
+  // 添加调试信息
+  console.log('[AppLayout] 状态调试:', {
+    user: !!user,
+    loading,
+    isInitialized
+  });
+  
+  // 添加AuthContext状态变化的调试信息
   useEffect(() => {
-    setIsClientMounted(true);
-  }, []);
+    console.log('[AppLayout] AuthContext状态变化:', {
+      user: !!user,
+      loading,
+      isInitialized
+    });
+  }, [user, loading, isInitialized]);
   
   // 公开页面不显示侧边栏
   const publicPaths = ['/login', '/register', '/welcome', '/privacy', '/terms', '/clear-auth'];
@@ -156,16 +166,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     // 如果用户未认证且不在公共路径，重定向到登录页
     if (!user && !isPublicPath) {
       console.log('[AppLayout] 用户未登录，重定向到登录页');
-      // 使用 Next.js router 进行重定向，避免页面刷新
       router.push('/login');
-      // 不要直接return，让组件继续渲染加载状态
     }
 
     // 如果用户已认证且在登录页，重定向到首页
     if (user && currentPath === '/login') {
       console.log('[AppLayout] 用户已登录，从登录页重定向到首页');
       router.push('/');
-      // 不要直接return，让组件继续渲染加载状态
     }
   }, [user, isInitialized, router, pathname, isPublicPath]);
   
@@ -174,28 +181,33 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
   
-  // 修复水合错误：确保服务端和客户端渲染完全一致
-  // 统一所有加载状态的显示逻辑，避免水合不匹配
-  console.log('[AppLayout] 渲染检查:', { isClientMounted, isInitialized, loading, user: !!user });
+  // 使用状态来跟踪客户端挂载状态
+  const [isMounted, setIsMounted] = useState(false);
   
-  // 统一的加载状态判断：任何一个条件不满足都显示加载状态
-  const shouldShowLoading = !isClientMounted || !isInitialized || loading || !user;
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+  
+  // 在服务器端和客户端都显示一致的状态
+  // 服务器端或未挂载时：显示加载状态，避免水合不匹配
+  // 客户端挂载后：只在认证未初始化或正在加载时显示加载状态
+  const shouldShowLoading = !isMounted || !isInitialized || loading;
+  
+  console.log('[AppLayout] 渲染检查:', {
+    isMounted,
+    isInitialized,
+    loading,
+    user: !!user,
+    shouldShowLoading
+  });
   
   if (shouldShowLoading) {
-    console.log('[AppLayout] 显示加载状态，原因:', {
-      clientNotMounted: !isClientMounted,
-      notInitialized: !isInitialized,
-      loading: loading,
-      noUser: !user
-    });
-    
+    console.log('[AppLayout] 显示加载状态');
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">
-            加载中...
-          </p>
+          <p className="mt-4 text-muted-foreground">加载中...</p>
         </div>
       </div>
     );

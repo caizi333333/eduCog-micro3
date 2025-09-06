@@ -53,7 +53,7 @@ const rarityLabels = {
   legendary: '传说'
 };
 
-export function AchievementCardSimple({
+const AchievementCardSimple: React.FC<AchievementCardSimpleProps> = ({
   achievement,
   unlocked,
   progress = 0,
@@ -234,3 +234,6 @@ export function AchievementCardSimple({
     </motion.div>
   );
 }
+
+// Memoize component for performance
+export default React.memo(AchievementCardSimple);

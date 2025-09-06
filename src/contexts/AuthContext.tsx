@@ -36,8 +36,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   // 初始状态设为false，避免水合不匹配
   const [loading, setLoading] = useState(false);
-  // 统一初始化为false，避免SSR/客户端不一致
-  const [isInitialized, setIsInitialized] = useState(false);
+  // 在服务器端直接设为true，客户端设为false等待初始化
+  const [isInitialized, setIsInitialized] = useState(typeof window === 'undefined');
 
   // 从存储加载用户信息
   const loadUserFromStorage = useCallback(async () => {
@@ -204,12 +204,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // 这样可以避免直接的页面刷新导致的循环
   }, []); // 移除router和pathname依赖
 
-  // 初始化认证状态 - 只在客户端运行
+  // 初始化认证状态
   useEffect(() => {
-    // 确保只在客户端运行
-    if (typeof window === 'undefined') return;
+    // 在服务器端，直接设置为已初始化状态
+    if (typeof window === 'undefined') {
+      console.log('[AuthContext] 服务端环境，设置默认状态');
+      setUser(null);
+      setLoading(false);
+      setIsInitialized(true);
+      return;
+    }
     
-    console.log('[AuthContext] 开始初始化认证状态');
+    console.log('[AuthContext] 客户端环境，开始初始化认证状态');
     
     const initializeAuth = async () => {
       try {
@@ -266,46 +272,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []); // 空依赖数组，只在挂载时运行一次
-
-  // 监听存储变化（用于多标签页同步和token清理）
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      // 只处理相关的存储变化
-      if (e.key === 'accessToken' && e.newValue === null) {
-        // Token被清理，同步清理用户状态
-        console.log('[AuthContext] Token被清理，同步清理用户状态');
-        setUser(null);
-      } else if (e.key === 'user' && e.newValue && e.oldValue !== e.newValue) {
-        // 用户信息更新，但避免不必要的状态更新
-        try {
-          const accessToken = localStorage.getItem('accessToken');
-          if (accessToken) {
-            const decoded: any = jwtDecode(accessToken);
-            const now = Date.now() / 1000;
-            
-            if (decoded.exp && decoded.exp > now) {
-              const userData = JSON.parse(e.newValue);
-              // 只有当用户数据真正不同时才更新
-              setUser(prevUser => {
-                if (!prevUser || JSON.stringify(prevUser) !== JSON.stringify(userData)) {
-                  return userData;
-                }
-                return prevUser;
-              });
-            }
-          }
-        } catch (error) {
-          console.error('Failed to parse user data from storage:', error);
-        }
-      }
-    };
-
-    // 只在客户端添加监听器
-    if (typeof window !== 'undefined') {
-      window.addEventListener('storage', handleStorageChange);
-      return () => window.removeEventListener('storage', handleStorageChange);
-    }
-  }, []); // 空依赖数组，只在挂载时添加监听器
 
   const value = {
     user,

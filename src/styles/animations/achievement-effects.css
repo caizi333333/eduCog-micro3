@@ -1,0 +1,373 @@
+/* Achievement Visual Effects
+   Glow, shimmer, sparkle, and particle effects */
+
+/* Glow Effects */
+@keyframes achievement-glow {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(59, 130, 246, 0.3),
+      0 0 10px rgba(59, 130, 246, 0.2),
+      0 0 15px rgba(59, 130, 246, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 10px rgba(59, 130, 246, 0.5),
+      0 0 20px rgba(59, 130, 246, 0.3),
+      0 0 30px rgba(59, 130, 246, 0.2);
+  }
+}
+
+@keyframes achievement-glow-gold {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(251, 191, 36, 0.3),
+      0 0 10px rgba(251, 191, 36, 0.2),
+      0 0 15px rgba(251, 191, 36, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 10px rgba(251, 191, 36, 0.5),
+      0 0 20px rgba(251, 191, 36, 0.3),
+      0 0 30px rgba(251, 191, 36, 0.2);
+  }
+}
+
+@keyframes achievement-glow-purple {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(147, 51, 234, 0.3),
+      0 0 10px rgba(147, 51, 234, 0.2),
+      0 0 15px rgba(147, 51, 234, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 10px rgba(147, 51, 234, 0.5),
+      0 0 20px rgba(147, 51, 234, 0.3),
+      0 0 30px rgba(147, 51, 234, 0.2);
+  }
+}
+
+@keyframes achievement-glow-green {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(34, 197, 94, 0.3),
+      0 0 10px rgba(34, 197, 94, 0.2),
+      0 0 15px rgba(34, 197, 94, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 10px rgba(34, 197, 94, 0.5),
+      0 0 20px rgba(34, 197, 94, 0.3),
+      0 0 30px rgba(34, 197, 94, 0.2);
+  }
+}
+
+/* Shimmer Effects */
+@keyframes achievement-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes achievement-shimmer-subtle {
+  0% {
+    background-position: -100% center;
+  }
+  100% {
+    background-position: 100% center;
+  }
+}
+
+/* Particle Effects */
+@keyframes achievement-particles-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translate3d(-10px, -15px, 0) rotate(90deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(5px, -25px, 0) rotate(180deg);
+    opacity: 0.8;
+  }
+  75% {
+    transform: translate3d(8px, -10px, 0) rotate(270deg);
+    opacity: 0.4;
+  }
+}
+
+@keyframes achievement-sparkle {
+  0%, 50%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0);
+  }
+  25%, 75% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Progress Fill Effects */
+@keyframes achievement-progress-fill {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes achievement-progress-pulse {
+  0%, 100% {
+    background-color: rgba(59, 130, 246, 0.8);
+  }
+  50% {
+    background-color: rgba(59, 130, 246, 1);
+  }
+}
+
+/* Border Effects */
+@keyframes achievement-border-glow {
+  0%, 100% {
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    border-color: rgba(59, 130, 246, 0.8);
+  }
+}
+
+@keyframes achievement-border-pulse {
+  0%, 100% {
+    border-width: 1px;
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    border-width: 2px;
+    border-color: rgba(59, 130, 246, 0.6);
+  }
+}
+
+/* Unlock Effects */
+@keyframes achievement-unlock-burst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes achievement-unlock-rays {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(180deg) scale(1.5);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(360deg) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Effect Utility Classes */
+.achievement-glow {
+  animation: achievement-glow var(--animation-ambient) ease-in-out infinite;
+}
+
+.achievement-glow-gold {
+  animation: achievement-glow-gold var(--animation-ambient) ease-in-out infinite;
+}
+
+.achievement-glow-purple {
+  animation: achievement-glow-purple var(--animation-ambient) ease-in-out infinite;
+}
+
+.achievement-glow-green {
+  animation: achievement-glow-green var(--animation-ambient) ease-in-out infinite;
+}
+
+.achievement-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: achievement-shimmer var(--animation-slow) ease-in-out infinite;
+}
+
+.achievement-shimmer-subtle {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: achievement-shimmer-subtle var(--animation-long) ease-in-out infinite;
+}
+
+.achievement-particles {
+  position: relative;
+}
+
+.achievement-particles::before,
+.achievement-particles::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.8) 1px, transparent 1px);
+  background-size: 15px 15px;
+  animation: achievement-particles-float var(--animation-cycle) ease-in-out infinite;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.achievement-particles::after {
+  background-size: 20px 20px;
+  animation-delay: 0.5s;
+  animation-direction: reverse;
+}
+
+.achievement-sparkle {
+  position: relative;
+}
+
+.achievement-sparkle::before {
+  content: '✨';
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 16px;
+  animation: achievement-sparkle var(--animation-slow) ease-in-out infinite;
+  animation-delay: 0.3s;
+}
+
+.achievement-progress-animated {
+  position: relative;
+  overflow: hidden;
+}
+
+.achievement-progress-animated::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: achievement-shimmer var(--animation-medium-slow) ease-in-out infinite;
+}
+
+.achievement-unlock-effect {
+  animation: achievement-unlock-burst var(--animation-medium-fast) var(--ease-out-back);
+}
+
+.achievement-unlock-rays {
+  position: relative;
+}
+
+.achievement-unlock-rays::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle,
+    transparent 30%,
+    rgba(251, 191, 36, 0.3) 40%,
+    transparent 50%
+  );
+  animation: achievement-unlock-rays var(--animation-medium-slow) ease-out;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+/* Tier-specific Effects */
+.achievement-tier-bronze {
+  --glow-color: rgba(194, 120, 84, 0.5);
+}
+
+.achievement-tier-silver {
+  --glow-color: rgba(156, 163, 175, 0.5);
+}
+
+.achievement-tier-gold {
+  --glow-color: rgba(251, 191, 36, 0.5);
+}
+
+.achievement-tier-platinum {
+  --glow-color: rgba(147, 51, 234, 0.5);
+}
+
+/* Reduced Motion Overrides */
+@media (prefers-reduced-motion: reduce) {
+  .achievement-glow,
+  .achievement-glow-gold,
+  .achievement-glow-purple,
+  .achievement-glow-green,
+  .achievement-shimmer,
+  .achievement-shimmer-subtle,
+  .achievement-particles,
+  .achievement-sparkle,
+  .achievement-progress-animated,
+  .achievement-unlock-rays {
+    animation: none !important;
+  }
+  
+  .achievement-particles::before,
+  .achievement-particles::after,
+  .achievement-sparkle::before,
+  .achievement-progress-animated::before,
+  .achievement-unlock-rays::before {
+    display: none !important;
+  }
+  
+  /* Keep unlock effect but make it instant */
+  .achievement-unlock-effect {
+    animation: achievement-unlock-burst var(--animation-fast) ease-out;
+  }
+}
+
+/* Performance Optimizations */
+.achievement-effect-container {
+  /* Isolate effects to prevent layout thrashing */
+  isolation: isolate;
+  contain: layout style paint;
+}
+
+.achievement-gpu-layer {
+  /* Force GPU compositing for smooth effects */
+  will-change: transform, opacity, box-shadow;
+  transform: translateZ(0);
+}

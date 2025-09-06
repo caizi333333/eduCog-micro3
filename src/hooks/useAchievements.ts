@@ -148,23 +148,31 @@ export const useAchievements = (category?: string) => {
     }
   }, [user]);
 
-  // Calculate statistics
-  const calculateStats = () => {
+  // Calculate statistics with optimized lookups
+  const calculateStats = useMemo(() => {
+    // Create achievement lookup map for O(1) access
+    const achievementMap = new Map(ACHIEVEMENTS_V2.map(a => [a.id, a]));
+    
     const unlocked = userProgress.filter(p => p.unlocked);
     const totalPoints = unlocked.reduce((sum, p) => {
-      const achievement = ACHIEVEMENTS_V2.find(a => a.id === p.achievementId);
+      const achievement = achievementMap.get(p.achievementId);
       return sum + (achievement?.points || 0);
     }, 0);
     
     const byTier = {
-      bronze: unlocked.filter(p => ACHIEVEMENTS_V2.find(a => a.id === p.achievementId)?.tier === 'bronze').length,
-      silver: unlocked.filter(p => ACHIEVEMENTS_V2.find(a => a.id === p.achievementId)?.tier === 'silver').length,
-      gold: unlocked.filter(p => ACHIEVEMENTS_V2.find(a => a.id === p.achievementId)?.tier === 'gold').length,
-      platinum: unlocked.filter(p => {
-        const achievement = ACHIEVEMENTS_V2.find(a => a.id === p.achievementId);
-        return achievement?.tier === 'platinum';
-      }).length,
+      bronze: 0,
+      silver: 0,
+      gold: 0,
+      platinum: 0,
     };
+    
+    // Single pass through unlocked achievements
+    unlocked.forEach(p => {
+      const achievement = achievementMap.get(p.achievementId);
+      if (achievement?.tier && byTier.hasOwnProperty(achievement.tier)) {
+        byTier[achievement.tier as keyof typeof byTier]++;
+      }
+    });
     
     return {
       unlockedCount: unlocked.length,
@@ -173,7 +181,7 @@ export const useAchievements = (category?: string) => {
       byTier,
       completionPercentage: Math.round((unlocked.length / ACHIEVEMENTS_V2.length) * 100),
     };
-  };
+  }, [userProgress]);
 
   // Filter achievements by category with hidden achievement logic
   const getFilteredAchievements = (selectedCategory: string) => {

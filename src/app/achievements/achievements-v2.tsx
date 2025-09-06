@@ -21,84 +21,8 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { useAnimationClasses } from '@/hooks/useReducedMotion';
 
-// Custom CSS animations with performance optimizations
-const customStyles = `
-  @keyframes float {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    33% { transform: translate3d(0, -10px, 0) rotate(1deg); }
-    66% { transform: translate3d(0, -5px, 0) rotate(-1deg); }
-  }
-  
-  @keyframes float-delayed {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    33% { transform: translate3d(0, -8px, 0) rotate(-1deg); }
-    66% { transform: translate3d(0, -12px, 0) rotate(1deg); }
-  }
-  
-  @keyframes float-slow {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    50% { transform: translate3d(0, -15px, 0) rotate(2deg); }
-  }
-  
-  @keyframes float-reverse {
-    0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-    33% { transform: translate3d(0, 8px, 0) rotate(1deg); }
-    66% { transform: translate3d(0, 12px, 0) rotate(-1deg); }
-  }
-  
-  @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-  }
-  
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
-  }
-  
-  .animate-float-delayed {
-    animation: float-delayed 8s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
-  }
-  
-  .animate-float-slow {
-    animation: float-slow 10s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
-  }
-  
-  .animate-float-reverse {
-    animation: float-reverse 7s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
-  }
-  
-  .animate-shimmer {
-    animation: shimmer 2s infinite;
-    will-change: transform;
-  }
-  
-  /* Performance optimizations */
-  .gpu-accelerated {
-    transform: translateZ(0);
-    backface-visibility: hidden;
-    perspective: 1000px;
-  }
-  
-  /* Reduce motion for accessibility */
-  @media (prefers-reduced-motion: reduce) {
-    .animate-float,
-    .animate-float-delayed,
-    .animate-float-slow,
-    .animate-float-reverse,
-    .animate-shimmer {
-      animation: none;
-    }
-  }
-`;
 
 export default function AchievementsV2Page() {
   const { user, loading: authLoading } = useAuth();
@@ -111,6 +35,7 @@ export default function AchievementsV2Page() {
     getFilteredAchievements
   } = useAchievements();
   const { toast } = useToast();
+  const animationClasses = useAnimationClasses();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTier, setSelectedTier] = useState('all');
@@ -146,8 +71,8 @@ export default function AchievementsV2Page() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
   
-  // Performance optimization: Reduce motion for users who prefer it
-  const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Use accessibility-aware animation classes
+  const { prefersReducedMotion } = animationClasses;
   
   // 使用hook中的函数和状态
   const stats = calculateStats();
@@ -217,7 +142,7 @@ export default function AchievementsV2Page() {
   if (loading) {
     return (
       <motion.div 
-        className="container mx-auto px-4 py-8"
+        className="container mx-auto px-2 sm:px-4 py-4 sm:py-8"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
@@ -230,7 +155,7 @@ export default function AchievementsV2Page() {
           >
             <Skeleton className="h-32 w-full" />
           </motion.div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
               <motion.div
                 key={i}
@@ -249,7 +174,6 @@ export default function AchievementsV2Page() {
 
   return (
     <>
-      <style jsx global>{customStyles}</style>
       <motion.div 
         className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/80 to-indigo-100/90 dark:from-gray-900 dark:via-blue-900/30 dark:to-indigo-900/40 relative overflow-hidden"
         initial={{ opacity: 0 }}
@@ -266,7 +190,7 @@ export default function AchievementsV2Page() {
         </div>
 
         <motion.div 
-          className="relative z-10 container mx-auto px-4 py-8 space-y-6"
+          className="relative z-10 container mx-auto px-2 sm:px-4 py-4 sm:py-8 space-y-4 sm:space-y-6"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
@@ -337,7 +261,7 @@ export default function AchievementsV2Page() {
               </CardHeader>
               <CardContent className="p-6">
                 {/* Enhanced Achievement Overview Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8 mb-6 sm:mb-8">
                   {/* Total Achievements Card */}
                   <Card className="relative overflow-hidden group hover:shadow-2xl transition-all duration-700 hover:scale-105 border-0 bg-gradient-to-br from-white/95 to-blue-50/90 dark:from-gray-900/95 dark:to-blue-900/30">
                     {/* Animated background */}
@@ -521,7 +445,7 @@ export default function AchievementsV2Page() {
                     <Button
                       onClick={() => fetchAchievements(true)}
                       disabled={refreshing}
-                      className="relative px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                      className="relative px-4 sm:px-6 py-3 min-h-[44px] bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                     >
                       <Sparkles className={`h-5 w-5 mr-2 transition-transform duration-300 ${refreshing ? 'animate-spin' : 'group-hover/refresh:rotate-12'}`} />
                       <span className="font-medium">{refreshing ? '刷新中...' : '刷新成就'}</span>
@@ -552,33 +476,42 @@ export default function AchievementsV2Page() {
               <p className="text-muted-foreground">探索并解锁你的学习成就</p>
             </div>
             
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence>
                 {filteredAchievements.map((achievement, index) => {
                   const progress = userProgress.find(p => p.achievementId === achievement.id);
-                  return (
+                  return prefersReducedMotion ? (
+                    <div 
+                      key={achievement.id}
+                      className={`${animationClasses.float} ${animationClasses.interactive} ${animationClasses.fadeIn}`}
+                      style={{ animationDelay: `${index * 50}ms` }}
+                    >
+                      <AchievementCardSimple
+                        achievement={achievement}
+                        unlocked={progress?.unlocked || false}
+                        progress={progress?.progress || 0}
+                        showProgress={true}
+                      />
+                    </div>
+                  ) : (
                     <motion.div 
                       key={achievement.id}
-                      className={prefersReducedMotion ? '' : 'animate-float'}
-                      style={{
-                        animationDelay: prefersReducedMotion ? '0s' : `${index * 0.1}s`,
-                        animationDuration: prefersReducedMotion ? '0s' : '3s'
-                      }}
-                      initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 30, scale: prefersReducedMotion ? 1 : 0.9 }}
+                      className={`${animationClasses.float} ${animationClasses.interactive}`}
+                      initial={{ opacity: 0, y: 30, scale: 0.9 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -30, scale: prefersReducedMotion ? 1 : 0.9 }}
+                      exit={{ opacity: 0, y: -30, scale: 0.9 }}
                       transition={{ 
-                        duration: prefersReducedMotion ? 0.2 : 0.5, 
-                        delay: prefersReducedMotion ? 0 : index * 0.05,
-                        type: prefersReducedMotion ? "tween" : "spring",
+                        duration: 0.5, 
+                        delay: index * 0.05,
+                        type: "spring",
                         stiffness: 100
                       }}
-                      whileHover={prefersReducedMotion ? {} : { 
+                      whileHover={{ 
                         scale: 1.05, 
                         y: -5,
                         transition: { duration: 0.2 }
                       }}
-                      whileTap={prefersReducedMotion ? {} : { scale: 0.98 }}
+                      whileTap={{ scale: 0.98 }}
                     >
                       <AchievementCardSimple
                         achievement={achievement}

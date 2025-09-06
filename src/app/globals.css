@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import Achievement Animation System */
+@import '../styles/animations/index.css';
+
 @layer base {
   :root {
     /* 

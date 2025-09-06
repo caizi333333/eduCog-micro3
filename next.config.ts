@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
     webpackBuildWorker: true,
     // 优化并发处理
     workerThreads: false,
+    // 启用更快的刷新
+    esmExternals: 'loose',
+    // 优化服务器组件
+    serverComponentsExternalPackages: ['@genkit-ai/firebase', '@prisma/client'],
   },
   // 优化路由预取行为
   serverExternalPackages: ['@genkit-ai/firebase', '@prisma/client'],
@@ -117,37 +121,29 @@ const nextConfig: NextConfig = {
     
     // 优化开发环境的热更新配置
     if (dev && !isServer) {
-      // 增加热更新重试机制和超时设置
-      config.devServer = {
-        ...config.devServer,
-        hot: true,
-        liveReload: true,
-        // 增加超时时间，防止热更新请求中断
-        devMiddleware: {
-          writeToDisk: false,
-        },
-        // 设置客户端超时
-        client: {
-          webSocketTransport: 'ws',
-          webSocketURL: {
-            timeout: 20000,
-          },
-        },
-      };
-      
       // 优化热更新模块解析
       config.resolve.alias = {
         ...config.resolve.alias,
         'webpack/hot/poll': require.resolve('webpack/hot/poll'),
       };
       
-      // 添加热更新错误处理
+      // 添加热更新错误处理和超时配置
       config.plugins = config.plugins || [];
       config.plugins.push(
         new (require('webpack')).DefinePlugin({
-          'process.env.WEBPACK_HMR_TIMEOUT': JSON.stringify('20000'),
+          'process.env.WEBPACK_HMR_TIMEOUT': JSON.stringify('30000'),
+          'process.env.WEBPACK_HMR_RETRY_COUNT': JSON.stringify('3'),
         })
       );
+      
+      // 优化模块热替换配置
+      if (config.entry && typeof config.entry === 'object') {
+        Object.keys(config.entry).forEach(key => {
+          if (Array.isArray(config.entry[key])) {
+            config.entry[key].unshift('webpack/hot/dev-server');
+          }
+        });
+      }
     }
     
     // Task 005: Enhanced code splitting optimization

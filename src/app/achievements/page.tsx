@@ -2,9 +2,9 @@
 
 import dynamic from 'next/dynamic';
 
-// Dynamically import the fixed achievements page to avoid SSR issues and handle auth problems
-const AchievementsFixedPage = dynamic(
-  () => import('./achievements-fixed'),
+// Dynamically import the enhanced achievements page with unified components
+const AchievementsEnhancedPage = dynamic(
+  () => import('./achievements-enhanced'),
   { 
     ssr: false,
     loading: () => (
@@ -12,7 +12,7 @@ const AchievementsFixedPage = dynamic(
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">加载成就系统...</p>
+            <p className="mt-4 text-muted-foreground">Loading achievements...</p>
           </div>
         </div>
       </div>
@@ -21,5 +21,5 @@ const AchievementsFixedPage = dynamic(
 );
 
 export default function AchievementsPage() {
-  return <AchievementsFixedPage />;
+  return <AchievementsEnhancedPage />;
 }
