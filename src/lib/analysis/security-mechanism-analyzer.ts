@@ -3,8 +3,7 @@
  * 分析用户认证和授权机制、评估数据脱敏和隐私保护措施、检查API安全和输入验证
  */
 
-import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+// NOTE: Removed unused imports to avoid type errors and lints
 
 export interface SecurityMechanismAnalysis {
   authentication: AuthenticationAnalysis;
@@ -177,4 +176,33 @@ export interface APIProtectionAnalysis {
   rateLimiting: boolean;
   throttling: boolean;
   cors: boolean;
-  csrf:
+  csrf: boolean;
+}
+
+export interface APIMonitoringAnalysis {
+  logging: boolean;
+  alerting: boolean;
+  auditLogging: boolean;
+  anomalyDetection: boolean;
+}
+
+export interface InputValidationAnalysis {
+  clientSide: boolean;
+  serverSide: boolean;
+  schemaValidation: boolean;
+  sanitization: boolean;
+}
+
+export interface CryptographyAnalysis {
+  algorithms: string[];
+  keyManagement: KeyManagementAnalysis;
+  tls: boolean;
+  passwordHashingAlgorithms: string[];
+}
+
+export interface SecuritySummary {
+  overallScore: number;
+  riskLevel: 'low' | 'medium' | 'high';
+  keyFindings: string[];
+  recommendations: string[];
+}
